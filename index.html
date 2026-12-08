@@ -29,7 +29,7 @@
   --display: "NR Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 * { box-sizing: border-box; }
-html { background: var(--black); color: var(--paper); -webkit-text-size-adjust: 100%; }
+html { background: var(--black); color: var(--paper); color-scheme: dark; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--black);
   font: 400 17px/1.55 var(--text); -webkit-font-smoothing: antialiased; }
 [hidden] { display: none !important; }
@@ -467,6 +467,22 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
       if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });
   }
+  /* answer boxes grow with what she writes, so a long answer never scrolls inside a small box */
+  function fit(t) {
+    if (!t || t.tagName !== 'TEXTAREA' || t.readOnly) return;
+    var cap = Math.max(260, Math.round(window.innerHeight * 0.6)), y = window.pageYOffset;
+    t.style.height = 'auto';
+    var h = t.scrollHeight + 2;                                   /* the two border lines */
+    t.style.height = Math.min(h, cap) + 'px';
+    t.style.overflowY = h > cap ? 'auto' : 'hidden';
+    if (window.pageYOffset !== y) window.scrollTo(0, y);          /* measuring must not move the page */
+  }
+  function fitAll() {
+    if (here && screens[here]) Array.prototype.forEach.call(screens[here].querySelectorAll('textarea'), fit);
+  }
+  window.addEventListener('resize', fitAll);
+  if (d.fonts && d.fonts.ready) { d.fonts.ready.then(fitAll, function () {}); }
+
   function go(id, quiet) {
     if (!screens[id] || (id === 'sent' && !sentAt)) id = 'start';
     if (id === 'review') fillReview(false);
@@ -477,7 +493,7 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
       if (sentAt) again.textContent = 'You sent your answers on ' + new Date(sentAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) + '. You can change them and send again.';
     }
     Object.keys(screens).forEach(function (k) { screens[k].hidden = k !== id; });
-    here = id; status.textContent = ''; paintNav();
+    here = id; status.textContent = ''; paintNav(); fitAll();
     if (!quiet && location.hash !== '#' + id) { try { history.pushState(null, '', '#' + id); } catch (e) { location.hash = id; } }
     window.scrollTo(0, 0);
     var h = screens[id].querySelector('h1');
@@ -497,6 +513,7 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
   wrap.addEventListener('input', function (e) {
     var t = e.target, id = t.getAttribute('data-id');
     if (!id) return;
+    fit(t);
     if (t.value.trim()) answers[id] = t.value; else delete answers[id];
     save(); paintNav();
   });
