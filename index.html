@@ -471,6 +471,7 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
   function fit(t) {
     if (!t || t.tagName !== 'TEXTAREA' || t.readOnly) return;
     var cap = Math.max(260, Math.round(window.innerHeight * 0.6)), y = window.pageYOffset;
+    t.style.overflowY = 'hidden';                                 /* measure without a scrollbar, or it narrows the text and adds a line */
     t.style.height = 'auto';
     var h = t.scrollHeight + 2;                                   /* the two border lines */
     t.style.height = Math.min(h, cap) + 'px';
