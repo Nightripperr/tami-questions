@@ -190,7 +190,12 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
 (function () {
   'use strict';
   var QUESTIONS = [{"n":1,"group":"Audience and message","title":"Who does each site have to win over?","help":"You said the audience has to be clear before anything else. One or two sentences for each site: their work, where they are in life, and what is going wrong when they find you.","cols":2,"fields":[{"type":"text","id":"q1a","label":"drtamiberry.com","mail":"Q01 Who the Dr Tami Berry site has to win over"},{"type":"text","id":"q1b","label":"vitalworks.co","mail":"Q01 Who the Vital Works site has to win over"}]},{"n":2,"group":"Audience and message","title":"What is the one thing you most want a visitor to do?","help":"The main button on each home page will point there. Pick one for each site.","fields":[{"type":"choice","id":"q2a","label":"drtamiberry.com","mail":"Q02 Main action on the Dr Tami Berry site","options":["Apply for private coaching","Enroll in the Academy","Reserve a masterclass seat","Join the newsletter"]},{"type":"choice","id":"q2b","label":"vitalworks.co","mail":"Q02 Main action on the Vital Works site","options":["Enroll in the Academy","Request a team consultation","Start a sponsor inquiry","Reserve a masterclass seat","Get the white paper"]}]},{"n":3,"group":"Audience and message","title":"How much of your own burnout story goes on drtamiberry.com?","help":"Your current About page calls you a former surgeon and burnout survivor. On the draft, the Her story page says you saw what pressure does to clinicians and doesn’t mention your own burnout.","fields":[{"type":"choice","id":"q3","label":"","mail":"Q03 Her own burnout story","options":["Tell my own story","Mention it in one line","Leave it out"]}]},{"n":4,"group":"Audience and message","title":"Words to always use, and words never to use","help":"We have one rule so far: masterclass, never webinar.","cols":2,"fields":[{"type":"text","id":"q4a","label":"Always use","mail":"Q04 Words to always use"},{"type":"text","id":"q4b","label":"Never use","mail":"Q04 Words never to use"}]},{"n":5,"group":"Decisions on the drafts","title":"Which opening for drtamiberry.com?","help":"The Opening switch on the first screen shows all ten. On our call you liked the first two.","draft":"tami","fields":[{"type":"choice","id":"q5","label":"","mail":"Q05 Opening for the Dr Tami Berry site","options":["01 Linen: “You’ve built a lot. Make room for you.”","02 Midnight: “A life. Fully yours.”","Another one"]},{"type":"pick","id":"q5other","label":"Which one","showIf":{"id":"q5","equals":"Another one"},"mail":"Q05 If another opening","options":["03 The room: “You’ve built a lot. Make room for you.”","04 Split: “Success should have room for you.”","05 Arch: “A life. Fully yours.”","06 Close: “Your life deserves your attention.”","07 Fireside: “Make room for you.”","08 Ink: “A more intentional life is within reach.”","09 Index: “Stress is feedback.”","10 Signal: “Steady first. Then everything else.”"]}]},{"n":6,"group":"Decisions on the drafts","title":"Should the sites show prices?","help":"Neither draft shows one yet. Your checkout page lists the Academy at $5,000 with flexible payment options, and your current coaching page lists $30,000 with payment plans.","fields":[{"type":"choice","id":"q6a","label":"Academy, $5,000","mail":"Q06 Academy price","options":["Show it on both sites","Keep it on the checkout page only"]},{"type":"choice","id":"q6b","label":"Coaching, $30,000","mail":"Q06 Coaching price","options":["Show it","Say “by application” only"]}]},{"n":7,"group":"Decisions on the drafts","title":"What goes in the masterclass spot after December 17?","help":"Both home pages feature the December 17 masterclass, with the replay through December 20.","fields":[{"type":"choice","id":"q7","label":"","mail":"Q07 Masterclass spot after December 17","options":["The next masterclass (details below)","A standing invitation to the next one","Take the section down"]},{"type":"text","id":"q7b","label":"Next titles, dates and registration links, if they are set","mail":"Q07 Next masterclass details"}]},{"n":8,"group":"Decisions on the drafts","title":"Who gets the link to each audience page?","help":"First responders, police, teachers, veterans and military, and mothers each have a page with its own link. Right now every one leads with a “Sponsor seats” button, with “Or enroll yourself” lower down.","draft":"vw","fields":[{"type":"choice","id":"q8","label":"","mail":"Q08 Who the audience pages are for","options":["The people themselves: lead with Enroll","Their employers or agencies: lead with Request a consultation","Sponsors: lead with Sponsor seats, as built","It differs by page (below)"]},{"type":"text","id":"q8b","label":"If it differs, which page is for whom","mail":"Q08 If it differs by page"}]},{"n":9,"group":"Decisions on the drafts","title":"What do you want to learn about each person who reaches out?","help":"Each draft asks four starting-point questions (try “Find your starting point”), and the coaching application asks two more. On drtamiberry.com the answers fill the spreadsheet you asked for.","fields":[{"type":"text","id":"q9","label":"Anything missing that you want to ask everyone, such as their profession or how they heard about you","mail":"Q09 Extra questions to ask everyone"}]},{"n":10,"group":"Blank spaces on the drafts","title":"Training and credentials","help":"The Her story page has an empty space for these. Leave blank anything you don’t want shown.","cols":2,"fields":[{"type":"line","id":"q10a","label":"Medical school","mail":"Q10 Medical school"},{"type":"line","id":"q10b","label":"Residency and specialty","mail":"Q10 Residency and specialty"},{"type":"line","id":"q10c","label":"Board certification","mail":"Q10 Board certification"},{"type":"line","id":"q10d","label":"Years in surgery","mail":"Q10 Years in surgery"}]},{"n":11,"group":"Blank spaces on the drafts","title":"Everything else that is still blank","help":"Pick one for each row. Anything you skip, we leave off the site.","fields":[{"type":"rows","id":"q11","mail":"Q11","options":["I’ll send it","Skip it"],"rows":[["Both sites","original, full-size portrait photos"],["Both sites","your logo files (the drafts use typed names)"],["Vital Works home","how the three results were measured"],["Teams page","group pricing and cohort sizes"],["Teams page","what leaders see (reporting and outcomes)"],["Teams page","a named client story"],["Sponsors page","sponsor levels"],["Sponsors page","current sponsors and partners (names, logos)"],["Sponsors page","where funded seats go"],["Audience pages","a story and results for each group"],["About page","headshots of Lindsey Voigt and Kari Laabs"],["Vital Works footer","privacy policy and terms"]]}]},{"n":12,"group":"Blank spaces on the drafts","title":"Anything else on either draft you want changed","help":"Give the page and the line. Whatever you don’t flag here or in your video stays as it is on the drafts.","fields":[{"type":"text","id":"q12","label":"","rows":7,"mail":"Q12 Anything else to change"}]}];
-  var SEND_URL = 'https://formsubmit.co/ajax/b@nightripper.ai';
+  var SUBJECT = 'Website questions answered: Dr. Tami Berry';
+  /* where the answers are emailed from: tried in order until one accepts them */
+  var SENDERS = [
+    { url: 'https://api.web3forms.com/submit', on: '35a0b286-11c1-4a06-8f6f-ea9139e9d804' !== '', extra: { access_key: '35a0b286-11c1-4a06-8f6f-ea9139e9d804', subject: SUBJECT, from_name: 'Website questions page' } },
+    { url: 'https://formsubmit.co/ajax/b@nightripper.ai', on: true, extra: { _subject: SUBJECT, _template: 'table', _captcha: 'false', _honey: '' } }
+  ].filter(function (s) { return s.on; });
   var MAIL = 'b@nightripper.ai';
   var DRAFTS = { tami: ['Open the Dr. Tami Berry draft', 'https://nightripperr.github.io/drtamiberry/'],
                  vw: ['Open the Vital Works draft', 'https://nightripperr.github.io/vitalworks/'] };
@@ -418,28 +423,34 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
   function send() {
     if (sending) return;
     sending = true; nextBtn.disabled = true; nextBtn.textContent = 'Sending'; status.textContent = '';
-    var body = { _subject: 'Website questions answered: Dr. Tami Berry', _template: 'table', _captcha: 'false', _honey: '' };
+    var fields = {};
     QUESTIONS.forEach(function (q) {
       q.fields.forEach(function (f) {
         if (f.type === 'rows') {            /* one line per row, so the email reads as a checklist */
-          f.rows.forEach(function (r, i) { body[f.mail + ' ' + r[0] + ', ' + r[1]] = val(f.id + '.' + i) || '(no answer)'; });
+          f.rows.forEach(function (r, i) { fields[f.mail + ' ' + r[0] + ', ' + r[1]] = val(f.id + '.' + i) || '(no answer)'; });
         } else if (shown(f)) {
-          body[f.mail] = val(f.id) || '(no answer)';
+          fields[f.mail] = val(f.id) || '(no answer)';
         }
       });
     });
-    body['Sent from'] = location.href.split('#')[0];
-    var ctl = ('AbortController' in window) ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
-    fetch(SEND_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) {
-        if (!(res.ok && res.j && String(res.j.success) === 'true')) throw new Error((res.j && res.j.message) || 'not sent');
-        sentAt = new Date().toISOString(); save(); go('sent');
-      })
+    fields['Sent from'] = location.href.split('#')[0];
+    function post(k) {
+      var s = SENDERS[k], body = {}, key;
+      if (!s) return Promise.reject(new Error('not sent'));
+      for (key in s.extra) body[key] = s.extra[key];
+      for (key in fields) body[key] = fields[key];
+      var ctl = ('AbortController' in window) ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+      return fetch(s.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json().then(function (j) { return r.ok && j && String(j.success) === 'true'; }); })
+        .catch(function () { return false; })
+        .then(function (ok) { clearTimeout(timer); return ok ? true : post(k + 1); });
+    }
+    post(0)
+      .then(function () { sentAt = new Date().toISOString(); save(); go('sent'); })
       .catch(function () { fillReview(true); window.scrollTo(0, 0); var o = d.getElementById('oops'); if (o) o.querySelector('button').focus(); })
-      .then(function () { clearTimeout(timer); sending = false; nextBtn.disabled = false; paintNav(); });
+      .then(function () { sending = false; nextBtn.disabled = false; paintNav(); });
   }
 
   /* ---------- moving between screens ---------- */
