@@ -90,6 +90,9 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
 .row { display: grid; grid-template-columns: 1fr auto; gap: 10px 20px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
 .row p { margin: 0; }
 .row .pre { color: var(--ash); }
+.change-details { margin: 10px 0 2px; }
+.row .change-details { grid-column: 1 / -1; margin: 4px 0; }
+.change-details textarea { min-height: 9rem; scroll-margin-bottom: 85px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
 .seg label { position: relative; cursor: pointer; }
 .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -267,17 +270,26 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
   }
   function two(n) { return (n < 10 ? '0' : '') + n; }
 
+  function wantsDetails(value) {
+    return /^(change|replace|edit|to write)$/i.test(value) || /\([^)]*\bbelow\)$/i.test(value);
+  }
+  function describedAnswer(id) {
+    var selected = val(id);
+    var details = wantsDetails(selected) ? val(id + '.details') : '';
+    return details ? selected + '\n' + details : selected;
+  }
+
   /* what she has filled in for one part, as label and value pairs */
   function filled(q) {
     var out = [];
     q.fields.forEach(function (f) {
       if (f.type === 'rows') {
         f.rows.forEach(function (r, i) {
-          var v = val(f.id + '.' + i);
+          var v = describedAnswer(f.id + '.' + i);
           if (v) out.push({ label: r[0] + ': ' + r[1], mail: r[0] + ', ' + r[1], value: v, row: true });
         });
       } else if (val(f.id)) {
-        out.push({ label: f.label, mail: f.label, value: val(f.id) });
+        out.push({ label: f.label, mail: f.label, value: f.type === 'choice' ? describedAnswer(f.id) : val(f.id) });
       }
     });
     return out;
@@ -337,6 +349,16 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
     if (sentAt) again.textContent = 'You sent your answers on ' + new Date(sentAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) + '. Add or change anything and send again.';
   }
 
+  function detailsField(id, context, prompt) {
+    var noteId = id + '.details';
+    var box = el('textarea', { 'data-id': noteId, rows: 5, 'aria-label': prompt + ' ' + context,
+      placeholder: 'Write your correction, replacement, or details here.' });
+    box.value = answers[noteId] || '';
+    return el('label', { class: 'field change-details', hidden: !wantsDetails(answers[id]) }, [
+      el('span', { text: prompt }), box
+    ]);
+  }
+
   function buildField(q, f) {
     if (f.type === 'text' || f.type === 'line') {
       var input = f.type === 'text'
@@ -347,14 +369,17 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
       return el('label', { class: 'field' }, [f.label ? el('span', { text: f.label }) : null, input]);
     }
     if (f.type === 'choice') {
-      return el('fieldset', { class: 'group' }, [el('legend', { class: f.label ? '' : 'sr', text: f.label || q.title })].concat(
-        f.options.map(function (o) {
-          var r = el('input', { type: 'radio', name: f.id, value: o });
-          r.checked = answers[f.id] === o;
-          return el('label', { class: 'opt' }, [r, el('span', { class: 'lamp' }), el('span', { class: 'txt', text: o })]);
-        })));
+      var options = f.options.map(function (o) {
+        var r = el('input', { type: 'radio', name: f.id, value: o });
+        r.checked = answers[f.id] === o;
+        return el('label', { class: 'opt' }, [r, el('span', { class: 'lamp' }), el('span', { class: 'txt', text: o })]);
+      });
+      if (f.options.some(wantsDetails)) options.push(detailsField(f.id, f.label || q.title, 'Add details'));
+      var legend = el('legend', { class: f.label ? '' : 'sr', text: f.label || q.title });
+      return el('fieldset', { class: 'group' }, [legend].concat(options));
     }
     if (f.type === 'rows') {
+      var hasDetails = f.options.some(wantsDetails);
       return el('div', { class: 'rows' }, f.rows.map(function (r, i) {
         var name = f.id + '.' + i;
         return el('div', { class: 'row' }, [
@@ -363,7 +388,8 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
             var x = el('input', { type: 'radio', name: name, value: o });
             x.checked = answers[name] === o;
             return el('label', {}, [x, el('span', { text: o })]);
-          }))
+          })),
+          hasDetails ? detailsField(name, r[0] + ': ' + r[1], 'What should change?') : null
         ]);
       }));
     }
@@ -582,16 +608,28 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
     if (t.value.trim()) answers[id] = t.value; else delete answers[id];
     save(); paintNav();
   });
-  wrap.addEventListener('click', function (e) {
-    var t = e.target;
-    if (!t || t.type !== 'radio') return;
-    if (answers[t.name] === t.value && t.getAttribute('data-on') === '1') {      /* a second click clears the choice */
+  function saveChoice(t, clear) {
+    if (clear) {      /* a second click clears the choice */
       t.checked = false; delete answers[t.name]; t.removeAttribute('data-on');
     } else {
       Array.prototype.forEach.call(d.getElementsByName(t.name), function (r) { r.removeAttribute('data-on'); });
       t.setAttribute('data-on', '1'); answers[t.name] = t.value;
     }
+    var group = t.closest('.row, fieldset.group');
+    var details = group && group.querySelector('.change-details');
+    if (details) {
+      details.hidden = !wantsDetails(answers[t.name]);
+      if (!details.hidden) fit(details.querySelector('textarea'));
+    }
     save(); paintNav();
+  }
+  wrap.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.type === 'radio') saveChoice(t, answers[t.name] === t.value && t.getAttribute('data-on') === '1');
+  });
+  wrap.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.type === 'radio' && t.checked && answers[t.name] !== t.value) saveChoice(t, false);
   });
   wrap.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' || !/^q\d+$/.test(here)) return;
