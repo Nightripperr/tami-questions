@@ -186,6 +186,16 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
 }
 </style>
 <link rel="stylesheet" href="studio-controls.css">
+<style>
+.hello .walkthrough-title {
+  color: #f3f1f8;
+  font: 590 clamp(1rem, 4.4vw, 1.9rem)/1.25 var(--text);
+  letter-spacing: .28em;
+}
+@media (max-width: 560px) {
+  .hello .walkthrough-title { letter-spacing: .25em; }
+}
+</style>
 </head>
 <body>
 <header class="bar" id="bar" hidden>
@@ -299,7 +309,7 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
     var again = el('p', { class: 'fine', id: 'again', hidden: true });
     screen('start', [el('div', { class: 'hello' }, [
       el('div', { class: 'sign studio-wordmark', role: 'img', 'aria-label': 'Nightripper Studios' }, ['NIGHTRIPPER ', el('b', { text: 'STUDIOS' })]),
-      el('h1', { tabindex: '-1', text: 'The full walkthrough' }),
+      el('h1', { class: 'walkthrough-title', tabindex: '-1', text: 'THE FULL WALKTHROUGH' }),
       el('p', { class: 'lead', text: 'Every page of both drafts, part by part, and everything we need from you to finish them without another round of edits. Skip anything, stop anywhere, and send what you have whenever you like.' }),
       el('p', { class: 'drafts' }, Object.keys(DRAFTS).map(function (k) {
         return el('a', { href: DRAFTS[k][1], target: '_blank', rel: 'noopener', text: DRAFTS[k][0] });
