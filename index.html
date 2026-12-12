@@ -152,6 +152,27 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
 }
 </style>
 <link rel="stylesheet" href="studio-controls.css">
+<style>
+.home-previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 24px; text-align: left; }
+.home-preview { display: block; overflow: hidden; border: 1px solid #3d324b; border-radius: 10px; background: #15101d; color: #f7f1ff; text-decoration: none; }
+.home-preview:hover, .home-preview:focus-visible { color: #fff; border-color: var(--uv); }
+.home-preview img { display: block; width: 100%; height: auto; aspect-ratio: 8/5; object-fit: cover; background: #1e162c; }
+.home-preview-caption { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 8px 11px; font: 580 .82rem/1.25 var(--text); }
+.home-preview-caption span:last-child { color: var(--uv); }
+@media (max-width: 420px) {
+  .home-previews { gap: 8px; }
+  .home-preview-caption { padding: 8px; font-size: .75rem; }
+}
+/* Matching static controls for the standalone draft without the Studio Preview canvas. */
+#nav .nav-in :is(#back, #next):not(.lq) {
+  width: 80px; min-height: 40px; padding: 0 10px; border: 1px solid #a888e5; border-top-color: #d0baef;
+  border-radius: 999px; background: radial-gradient(ellipse at 50% 120%, #6534b17d, transparent 72%), linear-gradient(#ede1ff21, transparent 54%);
+  box-shadow: inset 0 1px 1px #ffffff40, 0 4px 17px -8px #a65bffdc; color: #faf7ff;
+  font: 600 .76rem/1.15 var(--text); letter-spacing: .025em;
+}
+#nav .nav-in :is(#back, #next):not(.lq):is(:hover, :focus-visible) { border-color: #d2bbff; }
+#nav .nav-in :is(#back, #next):not(.lq):disabled { opacity: .55; }
+</style>
 </head>
 <body>
 <header class="bar" id="bar" hidden>
@@ -166,9 +187,9 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
 
 <div class="nav" id="nav" hidden>
   <div class="nav-in">
-    <button type="button" class="back" id="back">Back</button>
+    <button type="button" class="back" id="back"><span class="lq-t">Back</span></button>
     <p class="status" id="status" role="status" aria-live="polite"></p>
-    <button type="button" class="go" id="next">Next</button>
+    <button type="button" class="go" id="next"><span class="lq-t">Next</span></button>
   </div>
 </div>
 
@@ -254,8 +275,23 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
     screens[id] = s; wrap.appendChild(s); return s;
   }
 
+  function buildHomePreviews() {
+    var sites = [
+      ['tami', 'Dr. Tami Berry', 'dr-tami-berry'],
+      ['vw', 'Vital Works', 'vital-works']
+    ];
+    return el('nav', { class: 'home-previews', 'aria-label': 'Draft homepages' }, sites.map(function (site) {
+      var preview = '/work-' + site[2];
+      return el('a', { class: 'home-preview', href: DRAFTS[site[0]][1], target: '_blank', rel: 'noopener', 'aria-label': 'Open the ' + site[1] + ' homepage draft' }, [
+        el('img', { src: preview + '-1x.webp', srcset: preview + '-1x.webp 1440w, ' + preview + '.webp 2880w',
+          sizes: '(max-width: 728px) 46vw, 334px', width: 1440, height: 900, alt: '' }),
+        el('span', { class: 'home-preview-caption' }, [el('span', { text: site[1] }), el('span', { 'aria-hidden': 'true', text: '↗' })])
+      ]);
+    }));
+  }
+
   function buildStart() {
-    var begin = el('button', { type: 'button', class: 'solid', id: 'begin', text: 'Start' });
+    var begin = el('button', { type: 'button', class: 'solid', id: 'begin' }, [el('span', { class: 'lq-t', text: 'Start' })]);
     begin.addEventListener('click', function () {
       var first = QUESTIONS.filter(function (q) { return !answered(q); })[0];
       go(first && Object.keys(answers).length ? 'q' + first.n : 'q1');
@@ -265,9 +301,7 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
       el('div', { class: 'sign studio-wordmark', role: 'img', 'aria-label': 'Nightripper Studios' }, ['NIGHTRIPPER ', el('b', { text: 'STUDIOS' })]),
       el('h1', { tabindex: '-1', text: NUMBER_WORDS[N] + ' questions about your two new sites' }),
       el('p', { class: 'lead', text: 'Each one is a decision only you can make, or a space on a draft that is still blank. Skip any you’d rather answer in your screen-share video.' }),
-      el('p', { class: 'drafts' }, Object.keys(DRAFTS).map(function (k) {
-        return el('a', { href: DRAFTS[k][1], target: '_blank', rel: 'noopener', text: DRAFTS[k][0] });
-      })),
+      buildHomePreviews(),
       el('div', { class: 'acts' }, [begin]),
       el('p', { class: 'fine', text: 'Your answers save on this device as you go. When you send them, they go to Brandon by email.' }),
       again,
@@ -317,7 +351,7 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
   function buildQuestion(q) {
     var body = el('div', { class: q.cols === 2 ? 'cols' : '' }, q.fields.map(function (f) { return buildField(q, f); }));
     var link = q.draft ? el('p', { class: 'draft' }, [el('a', { href: DRAFTS[q.draft][1], target: '_blank', rel: 'noopener', text: DRAFTS[q.draft][0] })]) : null;
-    screen('q' + q.n, [el('h1', { id: 'h-q' + q.n, tabindex: '-1', text: q.title }), el('p', { class: 'help', text: q.help }), link, body]);
+    screen('q' + q.n, [el('h1', { id: 'h-q' + q.n, tabindex: '-1', text: q.title }), el('p', { class: 'help', text: q.help }), q.n === 1 ? buildHomePreviews() : null, link, body]);
     order.push('q' + q.n);
     var b = el('button', { type: 'button' });
     b.addEventListener('click', function () { go('q' + q.n); });
@@ -412,9 +446,14 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
 
   /* ---------- sending ---------- */
   var sending = false;
+  function setNextLabel(text, accessibleLabel) {
+    nextBtn.querySelector('.lq-t').textContent = text;
+    if (accessibleLabel) nextBtn.setAttribute('aria-label', accessibleLabel);
+    else nextBtn.removeAttribute('aria-label');
+  }
   function send() {
     if (sending) return;
-    sending = true; nextBtn.disabled = true; nextBtn.textContent = 'Sending'; status.textContent = '';
+    sending = true; nextBtn.disabled = true; setNextLabel('Sending'); status.textContent = '';
     var fields = {};
     QUESTIONS.forEach(function (q) {
       q.fields.forEach(function (f) {
@@ -451,7 +490,9 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
     var i = order.indexOf(here), isQ = /^q\d+$/.test(here);
     bar.hidden = nav.hidden = !(isQ || here === 'review');
     count.textContent = isQ ? 'Question ' + here.slice(1) + ' of ' + N : (here === 'review' ? 'Review' : '');
-    nextBtn.textContent = here === 'review' ? 'Send my answers' : (i === order.length - 2 ? 'Review answers' : 'Next');
+    if (here === 'review') setNextLabel('Send', 'Send my answers');
+    else if (i === order.length - 2) setNextLabel('Review', 'Review answers');
+    else setNextLabel('Next');
     Array.prototype.forEach.call(tube.querySelectorAll('button'), function (b, k) {
       var q = QUESTIONS[k], on = here === 'q' + q.n;
       b.className = (on ? 'here' : '') + (answered(q) ? ' lit' : '');
@@ -481,7 +522,7 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
     if (id === 'review') fillReview(false);
     if (id === 'start') {
       var again = d.getElementById('again'), begin = d.getElementById('begin'), any = Object.keys(answers).some(function (k) { return val(k); });
-      begin.textContent = any ? 'Pick up where you left off' : 'Start';
+      begin.querySelector('.lq-t').textContent = any ? 'Resume' : 'Start';
       again.hidden = !sentAt;
       if (sentAt) again.textContent = 'You sent your answers on ' + new Date(sentAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) + '. You can change them and send again.';
     }
