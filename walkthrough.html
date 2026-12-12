@@ -210,10 +210,10 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
 
 <div class="nav" id="nav" hidden>
   <div class="nav-in">
-    <button type="button" class="back" id="back">Back</button>
+    <button type="button" class="back" id="back"><span class="lq-t">Back</span></button>
     <p class="status" id="status" role="status" aria-live="polite"></p>
-    <button type="button" class="back rev-go" id="rev"><span class="w">Review and send</span><span class="n">Review</span></button>
-    <button type="button" class="go" id="next">Next</button>
+    <button type="button" class="back" id="rev" aria-label="Review and send"><span class="lq-t">Review</span></button>
+    <button type="button" class="go" id="next"><span class="lq-t">Next</span></button>
   </div>
 </div>
 
@@ -294,7 +294,7 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
   }
 
   function buildStart() {
-    var begin = el('button', { type: 'button', class: 'solid', id: 'begin', text: 'Start' });
+    var begin = el('button', { type: 'button', class: 'solid', id: 'begin' }, [el('span', { class: 'lq-t', text: 'Start' })]);
     begin.addEventListener('click', function () { go(last && screens[last] ? last : 'q1'); });
     var review = el('button', { type: 'button', class: 'quiet', id: 'toreview', text: 'Review and send', hidden: true });
     review.addEventListener('click', function () { go('review'); });
@@ -325,7 +325,7 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
   }
   function paintStart() {
     var again = d.getElementById('again'), any = QUESTIONS.some(answered);
-    d.getElementById('begin').textContent = any || (last && last !== 'q1') ? 'Pick up where you left off' : 'Start';
+    d.querySelector('#begin .lq-t').textContent = any || (last && last !== 'q1') ? 'Resume' : 'Start';
     d.getElementById('toreview').hidden = !any;
     Array.prototype.forEach.call(d.querySelectorAll('.chapter'), function (b, k) {
       var list = inChapter(CHAPTERS[k]), n = done(list);
@@ -479,10 +479,15 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
 
   /* ---------- sending ---------- */
   var sending = false;
+  function setNextLabel(text, accessibleLabel) {
+    nextBtn.querySelector('.lq-t').textContent = text;
+    if (accessibleLabel) nextBtn.setAttribute('aria-label', accessibleLabel);
+    else nextBtn.removeAttribute('aria-label');
+  }
   function send() {
     if (sending) return;
     if (!QUESTIONS.some(answered)) { status.textContent = 'Nothing to send yet'; return; }
-    sending = true; nextBtn.disabled = true; nextBtn.textContent = 'Sending'; status.textContent = '';
+    sending = true; nextBtn.disabled = true; setNextLabel('Sending'); status.textContent = '';
     var fields = {}, open = [];
     fields['Answered'] = done(QUESTIONS) + ' of ' + N + ' parts';
     QUESTIONS.forEach(function (q) {              /* one entry per part she answered, so the email reads in the order of the page */
@@ -517,7 +522,9 @@ textarea:focus, input[type="text"]:focus, select:focus { outline: none; border-c
     var i = order.indexOf(here), isQ = /^q\d+$/.test(here);
     bar.hidden = nav.hidden = !(isQ || here === 'review');
     count.textContent = isQ ? here.slice(1) + ' of ' + N : (here === 'review' ? 'Review' : '');
-    nextBtn.textContent = here === 'review' ? 'Send my answers' : (i === order.length - 2 ? 'Review answers' : 'Next');
+    if (here === 'review') setNextLabel('Send', 'Send my answers');
+    else if (i === order.length - 2) setNextLabel('Review', 'Review answers');
+    else setNextLabel('Next');
     revBtn.hidden = !isQ || i === order.length - 2;
     Array.prototype.forEach.call(tube.querySelectorAll('button'), function (b, k) {
       var q = QUESTIONS[k], on = here === 'q' + q.n;
